@@ -1,0 +1,6 @@
+#!/bin/bash
+# Stops {{NAME}}. Your notes and settings stay as they are.
+cd "$(dirname "$0")" || exit 1
+if [ ! -f state/port ]; then echo "{{NAME}} isn't running."; exit 0; fi
+PORT=$(cat state/port)
+curl -s -X POST -H "X-OS: 1" -H "Content-Length: 0" "http://127.0.0.1:$PORT/api/shutdown" >/dev/null && echo "{{NAME}} stopped."

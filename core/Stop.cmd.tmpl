@@ -1,0 +1,7 @@
+@echo off
+rem Stops {{NAME}}. Your notes and settings stay as they are.
+if not exist "%~dp0state\port" (echo {{NAME}} isn't running. & timeout /t 3 >nul & goto :eof)
+set /p PORT=<"%~dp0state\port"
+curl -s -X POST -H "X-OS: 1" -H "Content-Length: 0" http://127.0.0.1:%PORT%/api/shutdown >nul 2>&1
+echo {{NAME}} stopped.
+timeout /t 2 >nul

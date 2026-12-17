@@ -1,0 +1,6 @@
+dist/
+logs/
+__pycache__/
+*.pyc
+answers.json
+setup/staging/

@@ -1,0 +1,5 @@
+OS Starter Kit: builds you a personal AI OS (Claude Code + a notes vault + a dashboard) on this computer.
+To start: unzip the kit first (right-click the zip, Extract All), then double-click "Start Here" (on a Mac: "Start Here.command"; Mac support is untested). It opens a setup page in your browser.
+The setup page has a checklist with download links, a guide to how it works, your questions, and a Build button.
+You need a paid Claude plan (Pro or Max). Everything else on the checklist is free.
+Everything stays on your computer. The kit never asks for passwords or keys, and nothing is sent anywhere.

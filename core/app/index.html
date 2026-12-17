@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your OS</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #121519; --panel2: #181c21; --line: #22272e; --text: #e7eaee; --dim: #8b94a0;
+    --accent: #5b9cf8; --ok: #3fbf7f; --warn: #e3a33b; --bad: #ef5a5a; --radius: 12px;
+    --font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "SF Mono", ui-monospace, monospace;
+  }
+  :root[data-theme="light"] { --bg: #f5f6f8; --panel: #ffffff; --panel2: #eef0f3; --line: #dde1e6; --text: #15181c; --dim: #5d6670; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  .brand { font: 650 17px var(--display); display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+  nav button, .btn { background: transparent; color: var(--dim); border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  nav button:hover { color: var(--text); background: var(--panel2); }
+  nav button.on { color: var(--text); background: var(--panel2); border-color: var(--line); }
+  .badge { background: var(--warn); color: #111; border-radius: 9px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
+  .btn { border-color: var(--line); color: var(--text); background: var(--panel2); }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.good { border-color: var(--ok); } .btn.bad { border-color: var(--bad); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; }
+  .page { display: none; } .page.on { display: block; }
+  h1 { font: 600 28px var(--display); letter-spacing: -.01em; margin: 6px 0 18px; }
+  h2 { font: 600 15px var(--display); margin: 0 0 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .dim { color: var(--dim); } .mono { font-family: var(--mono); font-size: 12px; }
+  textarea, input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .md p { margin: 6px 0; } .md ul { margin: 6px 0; padding-left: 20px; }
+  .md a, a { color: var(--accent); }
+  .md code { background: var(--panel2); padding: 0 4px; border-radius: 4px; font-family: var(--mono); font-size: .93em; }
+  .job { border-top: 1px solid var(--line); padding: 10px 0; }
+  .job:first-child { border-top: 0; }
+  .st { font-size: 12px; padding: 1px 8px; border-radius: 9px; border: 1px solid var(--line); }
+  .st.done { color: var(--ok); border-color: var(--ok); } .st.failed { color: var(--bad); border-color: var(--bad); }
+  .st.running, .st.waiting { color: var(--warn); border-color: var(--warn); }
+  pre { white-space: pre-wrap; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px; max-height: 260px; overflow: auto; }
+  .empty { color: var(--dim); font-style: italic; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span><span id="osname">Your OS</span></div>
+  <nav id="tabs">
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="ask">Ask</button>
+    <button data-tab="agents">Agents</button>
+    <button data-tab="vault">Vault</button>
+    <button data-tab="approvals">Approvals <span id="apcount"></span></button>
+  </nav>
+  <button class="btn" id="setupBtn" title="Change your answers or rebuild">My Setup</button>
+</header>
+<main>
+  <section class="page on" id="p-home">
+    <h1 id="greet">Hello</h1>
+    <div class="grid">
+      <div class="card"><h2>Today's brief</h2><div id="brief" class="md"></div>
+        <div class="row"><button class="btn" data-agent="brief">Write today's brief</button></div></div>
+      <div class="card"><h2>To confirm</h2><ul id="tc" class="md"></ul></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-ask">
+    <h1>Ask your notes</h1>
+    <div class="card">
+      <textarea id="q" rows="3" placeholder="Ask anything your notes should know. Answers come only from your vault."></textarea>
+      <div class="row"><button class="btn primary" id="askBtn">Ask</button><span class="dim">Ctrl+Enter</span></div>
+    </div>
+    <div class="card"><h2>Answers</h2><div id="asks"></div></div>
+  </section>
+
+  <section class="page" id="p-agents">
+    <h1>Agents</h1>
+    <div class="grid">
+      <div class="card"><h2>Daily brief</h2><p class="dim">Writes today's note in Inbox/Daily.</p><button class="btn" data-agent="brief">Run</button></div>
+      <div class="card"><h2>Librarian</h2><p class="dim">Sorts the Inbox, fixes links, merges duplicates. Never deletes.</p><button class="btn" data-agent="librarian">Run</button></div>
+      <div class="card"><h2>Process feedback</h2><p class="dim">Turns your thumbs and notes into fixes in your Rules notes.</p><button class="btn" data-agent="feedback">Run</button></div>
+    </div>
+    <div class="card"><h2>Ask for something</h2>
+      <textarea id="task" rows="3" placeholder="Anything you want done. Risky steps wait for you on the Approvals tab."></textarea>
+      <div class="row"><button class="btn primary" id="taskBtn">Start</button></div></div>
+    <div class="card"><h2>Runs</h2><div id="jobs"></div></div>
+  </section>
+
+  <section class="page" id="p-vault">
+    <h1>Vault</h1>
+    <div class="grid">
+      <div class="card"><h2>Inbox</h2><ul id="inbox" class="md"></ul></div>
+      <div class="card"><h2>To confirm</h2><ul id="tc2" class="md"></ul></div>
+    </div>
+    <div class="card"><h2>Latest feedback</h2><pre id="fbtail"></pre></div>
+  </section>
+
+  <section class="page" id="p-approvals">
+    <h1>Approvals</h1>
+    <p class="dim">When a run wants to do something outside its lane (run a command, use the web, write outside your notes), it waits here for you. No answer in 10 minutes means no.</p>
+    <div class="card"><h2>Waiting for you</h2><div id="pending"></div></div>
+    <div class="card"><h2>History</h2><div id="history"></div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+let CFG = {};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json", "X-OS": "1"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let data = {};
+  try { data = await r.json(); } catch (e) { /* not json */ }
+  if (!r.ok) throw new Error(data.error || ("Error " + r.status));
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); }
+
+const unesc = (s) => String(s).replace(/&(amp|lt|gt|quot|#39);/g, (m, c) => ({amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'"}[c]));
+function noteLink(name) {  // name is plain text
+  const path = (CFG.vault || "") + "/" + name + (name.endsWith(".md") ? "" : ".md");
+  return '<a href="obsidian://open?path=' + encodeURIComponent(path) + '">' + esc(name) + "</a>";
+}
+// Small, safe markdown: escape first, then links, bold, code, lists, paragraphs.
+function md(text) {
+  const lines = esc(text || "").split(/\r?\n/);
+  let html = "", inList = false;
+  for (let line of lines) {
+    line = line.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g, (m, n) => noteLink(unesc(n.trim())))
+               .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const li = line.match(/^\s*[-*]\s+(\[[ x]\]\s*)?(.*)$/);
+    if (li) { if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + li[2] + "</li>"; continue; }
+    if (inList) { html += "</ul>"; inList = false; }
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) html += "<p><b>" + h[2] + "</b></p>"; else if (line.trim()) html += "<p>" + line + "</p>";
+  }
+  return html + (inList ? "</ul>" : "");
+}
+function list(el, items, empty) {
+  el.innerHTML = items.length ? items.map((x) => "<li>" + x + "</li>").join("") : '<li class="empty">' + esc(empty) + "</li>";
+}
+
+function show(tab) {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === "p-" + tab));
+  refresh();
+}
+
+async function loadHome() {
+  const h = await api("/api/home");
+  $("#greet").textContent = h.greeting;
+  $("#brief").innerHTML = h.brief_md ? md(h.brief_md) : '<p class="empty">No brief yet today.</p>';
+  list($("#tc"), h.to_confirm.map(esc), "Nothing to confirm.");
+}
+async function loadVault() {
+  const v = await api("/api/vault");
+  list($("#inbox"), v.inbox.map((n) => noteLink("Inbox/" + n)), "Inbox is empty.");
+  list($("#tc2"), v.to_confirm.map(esc), "Nothing to confirm.");
+  $("#fbtail").textContent = v.feedback_tail || "No feedback yet.";
+}
+function jobHtml(j, withFeedback) {
+  let h = '<div class="job"><div class="row" style="margin:0"><span class="st ' + esc(j.status) + '">' + esc(j.status) + "</span><b>" + esc(j.kind) + "</b><span class=\"dim\">" + esc(j.title) + "</span></div>";
+  if (j.out) h += j.status === "done" ? '<div class="md">' + md(j.out) + "</div>" : "<pre>" + esc(j.out) + "</pre>";
+  if (withFeedback && j.status === "done") {
+    h += '<div class="row"><button class="btn" data-fb="up" data-job="' + esc(j.id) + '">&#128077;</button><button class="btn" data-fb="down" data-job="' + esc(j.id) + '">&#128078;</button><input type="text" id="note-' + esc(j.id) + '" placeholder="Optional note: what was right or wrong" style="flex:1"></div>';
+  }
+  return h + "</div>";
+}
+async function loadJobs() {
+  const all = (await api("/api/jobs")).jobs;
+  const asks = all.filter((j) => j.kind === "ask"), runs = all.filter((j) => j.kind !== "ask");
+  // Keep half-typed feedback notes (and the cursor) through the refresh.
+  const notes = {}, act = document.activeElement, focusId = act && act.id && act.id.startsWith("note-") ? act.id : "";
+  document.querySelectorAll('input[id^="note-"]').forEach((el) => { if (el.value) notes[el.id] = el.value; });
+  $("#asks").innerHTML = asks.length ? asks.map((j) => jobHtml(j, true)).join("") : '<p class="empty">No questions yet.</p>';
+  $("#jobs").innerHTML = runs.length ? runs.map((j) => jobHtml(j, true)).join("") : '<p class="empty">Nothing has run yet.</p>';
+  for (const id in notes) { const el = document.getElementById(id); if (el) el.value = notes[id]; }
+  if (focusId && document.getElementById(focusId)) { const el = document.getElementById(focusId); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  return all.some((j) => j.status === "running" || j.status === "waiting");
+}
+async function loadApprovals() {
+  const a = await api("/api/approvals");
+  $("#apcount").innerHTML = a.pending.length ? '<span class="badge">' + a.pending.length + "</span>" : "";
+  $("#pending").innerHTML = a.pending.length ? a.pending.map((r) =>
+    '<div class="job"><b>' + esc(r.summary) + '</b><pre>' + esc(r.detail) + '</pre><div class="row"><button class="btn good" data-dec="approve" data-id="' + esc(r.id) + '">Approve</button><button class="btn bad" data-dec="deny" data-id="' + esc(r.id) + '">Deny</button></div></div>'
+  ).join("") : '<p class="empty">Nothing waiting.</p>';
+  $("#history").innerHTML = a.history.length ? a.history.slice(0, 20).map((r) =>
+    '<div class="job"><span class="st ' + (r.status === "approved" ? "done" : "failed") + '">' + esc(r.status) + "</span> " + esc(r.summary) + "</div>"
+  ).join("") : '<p class="empty">No history yet.</p>';
+}
+let timer = null;
+async function refresh() {
+  clearTimeout(timer);
+  let busy = false;
+  try {
+    const tab = document.querySelector("nav button.on").dataset.tab;
+    if (tab === "home") await loadHome();
+    if (tab === "vault") await loadVault();
+    if (tab === "ask" || tab === "agents") busy = await loadJobs();
+    await loadApprovals();
+  } catch (e) { toast(e.message); }
+  timer = setTimeout(refresh, busy ? 1500 : 5000);
+}
+
+async function runAgent(name, text) {
+  try { await api("/api/agent", {name, text}); toast("Started."); show("agents"); } catch (e) { toast(e.message); }
+}
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button");
+  if (!t) return;
+  if (t.dataset.tab) return show(t.dataset.tab);
+  if (t.dataset.agent) return runAgent(t.dataset.agent);
+  if (t.dataset.dec) { try { await api("/api/approvals/" + t.dataset.id + "/decide", {decision: t.dataset.dec}); } catch (e) { toast(e.message); } return refresh(); }
+  if (t.dataset.fb) {
+    const note = ($("#note-" + t.dataset.job) || {}).value || "";
+    try { await api("/api/feedback", {job: t.dataset.job, thumb: t.dataset.fb, note}); toast("Thanks. Saved to Harness Feedback."); } catch (e) { toast(e.message); }
+  }
+});
+$("#askBtn").onclick = async () => {
+  const q = $("#q").value.trim(); if (!q) return;
+  try { await api("/api/ask", {q}); $("#q").value = ""; refresh(); } catch (e) { toast(e.message); }
+};
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.ctrlKey) $("#askBtn").click(); });
+$("#taskBtn").onclick = () => { const t = $("#task").value.trim(); if (t) { runAgent("task", t); $("#task").value = ""; } };
+$("#setupBtn").onclick = async () => { try { await api("/api/setup", {}); toast("Opening My Setup in a new tab..."); } catch (e) { toast(e.message); } };
+
+(async () => {
+  try {
+    CFG = await api("/api/config");
+    document.title = CFG.name;
+    $("#osname").textContent = CFG.name;
+    document.documentElement.style.setProperty("--accent", CFG.accent || "#5b9cf8");
+    document.documentElement.dataset.theme = CFG.theme === "light" ? "light" : "dark";
+  } catch (e) { toast(e.message); }
+  refresh();
+})();
+</script>
+</body>
+</html>

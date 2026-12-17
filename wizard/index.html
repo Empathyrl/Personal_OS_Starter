@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Here · OS Starter Kit</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #121519; --panel2: #181c21; --line: #22272e; --text: #e7eaee; --dim: #8b94a0;
+    --accent: #5b9cf8; --ok: #3fbf7f; --warn: #e3a33b; --bad: #ef5a5a; --radius: 12px;
+    --font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "SF Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 var(--font); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .brand { font: 650 17px var(--display); display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .tag { font-size: 12px; color: var(--dim); border: 1px solid var(--line); border-radius: 9px; padding: 1px 8px; }
+  .wrap { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 54px); }
+  .rail { border-right: 1px solid var(--line); padding: 16px 10px; background: var(--panel); }
+  .rail button { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; background: none; border: 0; color: var(--dim); padding: 8px 10px; border-radius: 8px; font: inherit; cursor: pointer; }
+  .rail button:hover { color: var(--text); background: var(--panel2); }
+  .rail button.on { color: var(--text); background: var(--panel2); }
+  .rail .n { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex: none; }
+  .rail button.on .n { border-color: var(--accent); color: var(--accent); }
+  .rail button.err .n { border-color: var(--bad); color: var(--bad); }
+  main { padding: 28px 36px; max-width: 860px; }
+  h1 { font: 600 28px var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
+  .lead { color: var(--dim); margin: 0 0 22px; }
+  h2 { font: 600 15px var(--display); margin: 0 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  label.f { display: block; margin: 0 0 14px; }
+  label.f > span { display: block; font-weight: 600; margin-bottom: 4px; }
+  label.f small, .hint { color: var(--dim); font-weight: 400; display: block; margin-top: 3px; }
+  input[type=text], textarea { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  input:disabled { opacity: .6; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { display: inline-flex; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 18px; padding: 5px 12px; cursor: pointer; user-select: none; }
+  .opt.on { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--panel2)); }
+  .opt input { margin: 0; }
+  .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .nav { display: flex; justify-content: space-between; margin-top: 18px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .area { display: grid; grid-template-columns: 200px 1fr auto; gap: 8px; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 9px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 500; border-top: 0; }
+  .yes { color: var(--ok); } .no { color: var(--bad); } .maybe { color: var(--warn); }
+  a { color: var(--accent); }
+  .errs { border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; margin-top: 12px; color: var(--bad); }
+  .errs:empty { display: none; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+  .swatch.on { border-color: var(--text); }
+  .lock { color: var(--dim); }
+  pre { white-space: pre-wrap; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12px var(--mono); max-height: 320px; overflow: auto; }
+  .st { font-size: 12px; padding: 1px 8px; border-radius: 9px; border: 1px solid var(--line); }
+  .st.ok { color: var(--ok); border-color: var(--ok); } .st.failed { color: var(--bad); border-color: var(--bad); }
+  .st.running { color: var(--warn); border-color: var(--warn); }
+  iframe { width: 100%; height: 68vh; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  ul.plain { margin: 6px 0; padding-left: 20px; }
+  .saved { color: var(--dim); font-size: 12px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } .rail { display: flex; overflow-x: auto; } .rail button { width: auto; white-space: nowrap; } .area { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>OS Starter Kit</div>
+  <span class="tag" id="ver"></span><span class="tag" id="mode"></span>
+  <span style="flex:1"></span><span class="saved" id="saved"></span><button class="btn" id="closeSetup" title="Stop the setup page. Start Here opens it again.">Close setup</button>
+</header>
+<div class="wrap">
+  <nav class="rail" id="rail"></nav>
+  <main id="main"></main>
+</div>
+<script>
+"use strict";
+const STEPS = [
+  {id: "welcome", title: "Start here"}, {id: "checklist", title: "Checklist"}, {id: "guide", title: "How it works"},
+  {id: "about", title: "About you", sec: "about"}, {id: "areas", title: "Your areas", sec: "areas"},
+  {id: "notes", title: "Your notes", sec: "notes"}, {id: "brief", title: "Morning brief", sec: "brief"},
+  {id: "tools", title: "Your tools", sec: "tools"}, {id: "never", title: "Never do", sec: "never"},
+  {id: "look", title: "Look", sec: "look"}, {id: "review", title: "Review", sec: "build"}, {id: "build", title: "Build"},
+];
+let S = null, A = null, ERRS = [], cur = "welcome", saveTimer = null, pollTimer = null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json", "X-OS": "1"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let d = {};
+  try { d = await r.json(); } catch (e) { /* not json */ }
+  return {status: r.status, data: d};
+}
+function getPath(o, f) { return f.split(".").reduce((x, k) => (x == null ? x : x[k]), o); }
+function setPath(o, f, v) { const ks = f.split("."); let x = o; ks.slice(0, -1).forEach((k) => { if (x[k] == null) x[k] = {}; x = x[k]; }); x[ks[ks.length - 1]] = v; }
+
+function scheduleSave() {
+  $("#saved").textContent = "Saving...";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 600);
+}
+async function save() {
+  const r = await api("/api/answers", {answers: A});
+  ERRS = r.data.errors || [];
+  if (r.status === 400) {  // something secret-looking was blanked
+    const st = await api("/api/state"); A = st.data.answers; render();
+  }
+  $("#saved").textContent = r.status === 400 ? "Not saved: that looked like a secret" : "Saved";
+  showErrs(); rail();
+}
+function errsFor(sec) { return ERRS.filter((e) => sec === "build" ? true : e.field.split(".")[0] === sec); }
+function showErrs() {
+  const box = $("#errs"); if (!box) return;
+  const st = STEPS.find((s) => s.id === cur);
+  const list = st && st.sec ? errsFor(st.sec) : [];
+  box.innerHTML = list.length ? "<b>Needs a fix:</b><ul class=\"plain\">" + list.map((e) => "<li>" + esc(e.message) + "</li>").join("") + "</ul>" : "";
+}
+
+function rail() {
+  $("#rail").innerHTML = STEPS.map((s, i) => {
+    const bad = s.sec && s.sec !== "build" && errsFor(s.sec).length && ["about", "areas", "notes", "look"].includes(s.sec) ? " err" : "";
+    return '<button data-go="' + s.id + '" class="' + (s.id === cur ? "on" : "") + bad + '"><span class="n">' + (i + 1) + "</span>" + esc(s.title) + "</button>";
+  }).join("");
+}
+function go(id) { cur = id; clearTimeout(pollTimer); render(); window.scrollTo(0, 0); }
+function nav() {
+  const i = STEPS.findIndex((s) => s.id === cur);
+  return '<div class="nav">' + (i > 0 ? '<button class="btn" data-go="' + STEPS[i - 1].id + '">Back</button>' : "<span></span>") +
+    (i < STEPS.length - 2 ? '<button class="btn primary" data-go="' + STEPS[i + 1].id + '">Next</button>' : "") + "</div>";
+}
+function text(f, label, hint, ph, area) {
+  const v = esc(getPath(A, f) || "");
+  const input = area ? '<textarea rows="3" data-f="' + f + '" placeholder="' + esc(ph || "") + '">' + v + "</textarea>"
+                     : '<input type="text" data-f="' + f + '" value="' + v + '" placeholder="' + esc(ph || "") + '">';
+  return '<label class="f"><span>' + esc(label) + "</span>" + input + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</label>";
+}
+function radio(f, opts) {
+  const v = getPath(A, f);
+  return '<div class="opts">' + opts.map(([val, lab]) => '<label class="opt' + (v === val ? " on" : "") + '"><input type="radio" name="' + f + '" data-r="' + f + '" value="' + esc(val) + '"' + (v === val ? " checked" : "") + ">" + esc(lab) + "</label>").join("") + "</div>";
+}
+function checks(f, opts) {
+  const v = getPath(A, f) || [];
+  return '<div class="opts">' + opts.map((o) => '<label class="opt' + (v.includes(o) ? " on" : "") + '"><input type="checkbox" data-c="' + f + '" value="' + esc(o) + '"' + (v.includes(o) ? " checked" : "") + ">" + esc(o) + "</label>").join("") + "</div>";
+}
+
+const PAGES = {
+  welcome() {
+    let h = "<h1>Build your own OS</h1><p class=\"lead\">This kit builds you a personal AI OS: Claude Code plus a notes vault, a dashboard, and safety rails. It runs only on this computer, on your own Claude plan.</p>";
+    if (S.mode === "os") {
+      h += '<div class="card"><h2>This is your OS\'s setup</h2><p>Change any answers, then press <b>Rebuild</b> on the Review page. Files you edited are kept, and your notes are never overwritten.</p><p class="hint">' + esc(S.os_dir) + "</p></div>";
+    } else {
+      h += '<div class="card"><h2>How this goes</h2><ol class="plain"><li>Check you have the programs you need (with download links).</li><li>Read how it works (5 minutes).</li><li>Answer the questions. Everything saves as you go.</li><li>Review and press Build. It takes a few minutes.</li></ol></div>';
+      h += '<div class="card"><h2>Update an OS somewhere else</h2><p class="hint">Built one in a folder this page doesn\'t list? Paste its folder to update its core.</p><div class="row"><input type="text" id="updDir" placeholder="C:\\Path\\To\\YourOS" style="max-width:420px"><button class="btn" id="updGo">Update it</button></div></div>';
+      if (S.existing_os.length) {
+        h += '<div class="card"><h2>Already built one?</h2><p class="hint">Update its core (dashboard, safety hooks, tests) to this kit\'s version ' + esc(S.kit_version) + ". Your answers, personal files and notes stay as they are.</p>" +
+          S.existing_os.map((p) => '<div class="row" style="margin-top:8px"><code>' + esc(p) + '</code><button class="btn" data-update="' + esc(p) + '">Update it</button></div>').join("") + "</div>";
+      }
+    }
+    return h + nav();
+  },
+  checklist() {
+    const rows = S.prereqs.map((p) => {
+      const st = p.found === true ? '<span class="yes">Found</span>' : p.found === false ? '<span class="' + (p.required ? "no" : "maybe") + '">' + (p.required ? "Missing" : "Not installed (optional)") + "</span>" : '<span class="maybe">Check below</span>';
+      return "<tr><td><b>" + esc(p.name) + "</b><br><span class=\"hint\">" + esc(p.why) + "</span></td><td>" + st + '</td><td><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Download / info</a></td></tr>';
+    }).join("");
+    return "<h1>Checklist</h1><p class=\"lead\">Install anything missing, then press Check again. Each link goes to the program's official page.</p>" +
+      '<div class="card"><table><tr><th>Program</th><th>Status</th><th>Link</th></tr>' + rows + "</table>" +
+      '<div class="row" style="margin-top:14px"><button class="btn" id="recheck">Check again</button></div></div>' +
+      '<div class="card"><h2>Is Claude Code logged in?</h2><p class="hint">After installing Claude Code, open a terminal, type <code>claude</code>, and log in with your Claude account once. Then test it here (it sends Claude one tiny message).</p><div class="row"><button class="btn" id="testClaude">Test Claude</button><span id="claudeRes"></span></div></div>' + nav();
+  },
+  guide() {
+    return '<h1>How it works</h1><p class="lead">A plain-English tour of how an OS like this works and what your kit will build. <a href="/guide" target="_blank">Open in a new tab</a>.</p><iframe src="/guide" title="How it works"></iframe>' + nav();
+  },
+  about() {
+    return "<h1>About you</h1><p class=\"lead\">This becomes the \"who I am\" part of your OS's rulebook. Only write what you're happy for it to know.</p><div class=\"card\">" +
+      text("about.name", "Your name", "", "Jordan Rivera") + text("about.call_me", "What should it call you?", "", "Jordan") +
+      text("about.location", "Where are you? (city and time zone)", "", "Denver, Mountain time") +
+      text("about.job", "Your work, in a line", "", "Nurse on night shifts") +
+      '<label class="f"><span>How do you like answers?</span>' + radio("about.answer_length", [["short", "Short: lead with the answer"], ["detailed", "Detailed: walk me through it"]]) + "</label>" +
+      text("about.tone", "Tone", "", "plain and direct, no fluff") + text("about.interests", "Interests", "Anything that helps it understand you.", "", true) +
+      '</div><div class="errs" id="errs"></div>' + nav();
+  },
+  areas() {
+    const names = A.areas.map((a) => (a.name || "").toLowerCase());
+    let h = "<h1>Your areas</h1><p class=\"lead\">The parts of life you want help with. Each one gets its own helper and its own folder in your notes. Pick up to " + S.max_areas + ".</p><div class=\"card\"><h2>Pick some</h2><div class=\"opts\">" +
+      S.area_presets.map((p) => '<span class="opt' + (names.includes(p.toLowerCase()) ? " on" : "") + '" data-preset="' + esc(p) + '">' + esc(p) + "</span>").join("") +
+      '</div><div class="row" style="margin-top:12px"><input type="text" id="newArea" placeholder="Or write your own, e.g. Dog training" style="max-width:320px"><button class="btn" id="addArea">Add</button></div></div>';
+    h += '<div class="card"><h2>What help looks like</h2>' + (A.areas.length ? A.areas.map((a, i) =>
+      '<div class="area"><input type="text" data-f="areas.' + i + '.name" value="' + esc(a.name) + '"><input type="text" data-f="areas.' + i + '.help" value="' + esc(a.help) + '" placeholder="e.g. plan my week, keep my gym log, remind me what\'s due"><button class="btn" data-del="' + i + '">Remove</button></div>').join("") : '<p class="hint">No areas yet. Pick some above.</p>') + "</div>";
+    return h + '<div class="errs" id="errs"></div>' + nav();
+  },
+  notes() {
+    const ex = A.notes.mode === "existing";
+    return "<h1>Your notes</h1><p class=\"lead\">Your OS remembers things as plain notes in an Obsidian vault (a folder of notes). Use one you already have, or make a new one.</p><div class=\"card\">" +
+      radio("notes.mode", [["new", "Make a new vault"], ["existing", "Use my existing vault"]]) + '<div style="margin-top:14px">' +
+      (ex ? text("notes.path", "Your vault's folder", "The folder you open in Obsidian.", "C:\\Users\\you\\Documents\\My Vault") +
+            '<label class="opt' + (A.notes.edit_existing ? " on" : "") + '"><input type="checkbox" data-b="notes.edit_existing"' + (A.notes.edit_existing ? " checked" : "") + '>Let it edit my existing notes</label><p class="hint">Off (recommended): it reads everything but only writes in its own folders; anywhere else it asks you first on the Approvals tab.</p>'
+          : text("notes.path", "Where should the new vault go?", "A folder that already exists. The vault is made inside it.", "C:\\Users\\you\\Documents") +
+            text("notes.vault_name", "Name the vault", "", "My Vault")) +
+      '</div></div><div class="errs" id="errs"></div>' + nav();
+  },
+  brief() {
+    return "<h1>Morning brief</h1><p class=\"lead\">A short note each day, built from your vault. You run it from the dashboard with one click.</p><div class=\"card\">" +
+      '<label class="opt' + (A.brief.enabled ? " on" : "") + '"><input type="checkbox" data-b="brief.enabled"' + (A.brief.enabled ? " checked" : "") + ">I want a daily brief</label>" +
+      '<h2 style="margin-top:16px">What goes in it</h2>' + checks("brief.items", S.brief_items) + '<div style="margin-top:14px">' +
+      text("brief.extra", "Anything else?", "", "e.g. one Spanish word a day") + '</div></div><div class="errs" id="errs"></div>' + nav();
+  },
+  tools() {
+    return "<h1>Your tools</h1><p class=\"lead\">Which of these do you use? Nothing gets connected now: this just shapes the add-on ideas in your build report.</p><div class=\"card\">" +
+      checks("tools.uses", S.tool_options) + '<div style="margin-top:14px">' + text("tools.other", "Others", "", "e.g. Notion, Google Sheets") + '</div></div><div class="errs" id="errs"></div>' + nav();
+  },
+  never() {
+    return "<h1>Never do</h1><p class=\"lead\">Hard rules your OS always follows. The first three are always on.</p><div class=\"card\"><ul class=\"plain\">" +
+      S.never_presets.map((p) => '<li class="lock">&#128274; ' + esc(p) + "</li>").join("") + "</ul>" +
+      '<label class="f" style="margin-top:14px"><span>Add your own (one per line)</span><textarea rows="3" data-lines="never.extra" placeholder="never book anything without asking">' + esc((A.never.extra || []).join("\n")) + "</textarea></label>" +
+      '<label class="f"><span>Folders it must never touch (one per line)</span><textarea rows="3" data-lines="never.never_touch" placeholder="C:\\Users\\you\\Documents\\Taxes">' + esc((A.never.never_touch || []).join("\n")) + "</textarea><small>Full folder paths.</small></label>" +
+      '</div><div class="errs" id="errs"></div>' + nav();
+  },
+  look() {
+    return "<h1>Look</h1><p class=\"lead\">Name your OS and pick its color.</p><div class=\"card\">" + text("look.os_name", "OS name", "Letters, numbers and spaces, up to 24.", "JordanOS") +
+      '<label class="f"><span>Color</span><div class="row">' + S.accents.map((c) => '<button class="swatch' + (A.look.accent === c ? " on" : "") + '" data-accent="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join("") + "</div></label>" +
+      '<label class="f"><span>Theme</span>' + radio("look.theme", [["dark", "Dark"], ["light", "Light"]]) + '</label></div><div class="errs" id="errs"></div>' + nav();
+  },
+  review() {
+    setTimeout(loadPreview, 0);
+    return "<h1>Review</h1><p class=\"lead\">Check what will be built, then build it.</p><div class=\"card\">" +
+      text("build.os_dir", "Where your OS goes", S.mode === "os" ? "This is your OS's folder." : "A new or empty folder. Leave blank for the default in your home folder.", "") +
+      '<div id="preview" class="hint">Loading...</div></div><div class="errs" id="errs"></div><div class="nav"><button class="btn" data-go="look">Back</button><button class="btn primary" id="buildBtn">' + (S.mode === "os" ? "Rebuild" : "Build my OS") + "</button></div>";
+  },
+  build() {
+    setTimeout(pollBuild, 0);
+    return '<h1>Build</h1><p class="lead" id="buildLead">Starting...</p><div class="card" id="steps"></div><div class="card"><h2>Details</h2><pre id="blog"></pre></div><div id="after"></div>';
+  },
+};
+
+async function loadPreview() {
+  const r = await api("/api/preview");
+  const box = $("#preview"); if (!box) return;
+  if (r.status !== 200) { box.textContent = r.data.error || "Finish the questions first."; return; }
+  const p = r.data;
+  box.innerHTML = "<p><b>OS folder:</b> <code>" + esc(p.os_dir) + "</code><br><b>Notes vault:</b> <code>" + esc(p.vault) + "</code></p>" +
+    "<p><b>Helpers:</b> " + p.agents.map(esc).join(", ") + ", plus the librarian</p>" +
+    "<p><b>Vault folders:</b> " + p.folders.map(esc).join(", ") + "</p>" +
+    "<p><b>Hard rules:</b></p><ul class=\"plain\">" + p.rules.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+    "<p><b>Where it can write in your notes:</b> " + (p.write_scope === "all" ? "anywhere in the vault" : esc(p.write_scope.join(", ")) + " (anywhere else asks you first)") + "</p>";
+  $("#buildBtn").disabled = ERRS.length > 0;
+}
+async function pollBuild() {
+  clearTimeout(pollTimer);
+  const b = (await api("/api/build")).data;
+  if (cur !== "build") return;
+  const names = {core: "Lay down the core", personal: "Write your personal files (Claude)", tests: "Run the self-tests", report: "Write the report and open your dashboard"};
+  const order = b.kind === "update" ? ["core", "tests"] : ["core", "personal", "tests", "report"];
+  $("#steps").innerHTML = order.map((s) => '<div class="row" style="margin:6px 0"><span class="st ' + esc(b.steps[s] || "") + '">' + esc(b.steps[s] || "waiting") + "</span>" + esc(names[s]) + "</div>").join("");
+  $("#blog").textContent = (b.log_tail || []).join("\n") || "No build yet.";
+  const lead = $("#buildLead");
+  let after = "";
+  if (b.running) { lead.textContent = "Building... you can leave this page open or come back to it."; pollTimer = setTimeout(pollBuild, 1500); }
+  else if (b.result && b.result.ok) {
+    lead.textContent = "Done. Your OS is built.";
+    after = '<div class="card"><h2>Next</h2><p>Your dashboard should have opened: <a href="http://127.0.0.1:8780/" target="_blank">http://127.0.0.1:8780/</a>. Open your vault in Obsidian (Open folder as vault). Read BUILD-REPORT.md in your OS folder for the details.</p></div>';
+  } else if (b.result) {
+    lead.textContent = "The build stopped with a problem. The details are below.";
+    if (b.steps.personal === "failed") after = '<div class="card"><h2>Finish the build</h2><p>Your OS works, but Claude didn\'t finish your personal files. Fix what the details say (usually: log in to Claude Code), then:</p><button class="btn primary" id="finishBtn">Finish build</button></div>';
+  } else lead.textContent = "Nothing has been built yet. Go to Review and press Build.";
+  $("#after").innerHTML = after;
+}
+
+function render() {
+  rail();
+  $("#main").innerHTML = PAGES[cur]();
+  showErrs();
+  if (cur === "review" && S.mode === "os") { const i = document.querySelector('[data-f="build.os_dir"]'); if (i) i.disabled = true; }
+}
+
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.f) { setPath(A, t.dataset.f, t.value); scheduleSave(); }
+  if (t.dataset.lines) { setPath(A, t.dataset.lines, t.value.split("\n").map((x) => x.trim()).filter(Boolean)); scheduleSave(); }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.r) { setPath(A, t.dataset.r, t.value); scheduleSave(); render(); }
+  if (t.dataset.b) { setPath(A, t.dataset.b, t.checked); scheduleSave(); render(); }
+  if (t.dataset.c) {
+    const list = new Set(getPath(A, t.dataset.c) || []);
+    if (t.checked) list.add(t.value); else list.delete(t.value);
+    const order = t.dataset.c === "brief.items" ? S.brief_items : S.tool_options;
+    setPath(A, t.dataset.c, order.filter((o) => list.has(o))); scheduleSave(); render();
+  }
+});
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button, [data-preset]");
+  if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.preset) {
+    const p = t.dataset.preset, i = A.areas.findIndex((a) => (a.name || "").toLowerCase() === p.toLowerCase());
+    if (i >= 0) A.areas.splice(i, 1); else if (A.areas.length < S.max_areas) A.areas.push({name: p, help: ""});
+    scheduleSave(); return render();
+  }
+  if (t.id === "addArea") {
+    const v = $("#newArea").value.trim();
+    if (v && A.areas.length < S.max_areas) { A.areas.push({name: v, help: ""}); scheduleSave(); render(); }
+    return;
+  }
+  if (t.dataset.del) { A.areas.splice(+t.dataset.del, 1); scheduleSave(); return render(); }
+  if (t.dataset.accent) { A.look.accent = t.dataset.accent; document.documentElement.style.setProperty("--accent", t.dataset.accent); scheduleSave(); return render(); }
+  if (t.id === "recheck") { S = (await api("/api/state")).data; return render(); }
+  if (t.id === "testClaude") {
+    $("#claudeRes").textContent = "Testing (up to a minute)...";
+    const r = (await api("/api/test-claude", {})).data;
+    $("#claudeRes").innerHTML = '<span class="' + (r.ok ? "yes" : "no") + '">' + esc(r.message) + "</span>";
+    return;
+  }
+  if (t.id === "buildBtn") {
+    clearTimeout(saveTimer); await save();
+    const r = await api("/api/build", {});
+    if (r.status === 200 || r.status === 409) return go("build");
+    ERRS = r.data.errors || ERRS; showErrs(); return;
+  }
+  if (t.id === "finishBtn") { await api("/api/finish", {}); return pollBuild(); }
+  if (t.id === "closeSetup") {
+    const r = await api("/api/shutdown", {});
+    if (r.status !== 200) { alert(r.data.error || "Couldn't close setup."); return; }
+    document.body.innerHTML = '<main style="padding:40px"><h1>Setup is closed</h1><p class="lead">You can close this tab. Double-click Start Here to open it again.</p></main>';
+    return;
+  }
+  if (t.dataset.update || t.id === "updGo") {
+    const dir = t.id === "updGo" ? $("#updDir").value.trim() : t.dataset.update;
+    if (!dir) return;
+    const r = await api("/api/update-core", {os_dir: dir});
+    if (r.status === 200 || r.status === 409) return go("build");
+    alert(r.data.error || "Couldn't start the update.");
+  }
+});
+
+(async () => {
+  S = (await api("/api/state")).data;
+  A = S.answers; ERRS = S.errors || [];
+  $("#ver").textContent = "v" + S.kit_version;
+  $("#mode").textContent = S.mode === "os" ? "Your OS's setup" : "New build";
+  if (A.look && A.look.accent) document.documentElement.style.setProperty("--accent", A.look.accent);
+  const b = (await api("/api/build")).data;
+  if (b.running) cur = "build";
+  render();
+  setInterval(() => fetch("/api/ping").catch(() => {}), 60000);  // keeps setup open while this tab is
+})();
+</script>
+</body>
+</html>
